@@ -7,7 +7,7 @@
 <title>For my mdwara 💕</title>
 <script>
   // Already opened on this phone: skip the lock screen without a flash of it
-  try { if (localStorage.getItem('mdwara-unlocked-v1') === 'yes') document.documentElement.classList.add('unlocked'); } catch (e) {}
+  try { if (localStorage.getItem('mdwara-unlocked-v2') === 'yes') document.documentElement.classList.add('unlocked'); } catch (e) {}
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -708,7 +708,7 @@
   }
 
   // Remembers unlock per browser
-  const STORAGE_KEY = 'mdwara-unlocked-v1';
+  const STORAGE_KEY = 'mdwara-unlocked-v2';
   function showHub() {
     document.querySelector('meta[name="theme-color"]').content = '#f4e8d4';
     setTimeout(startCards, 0);

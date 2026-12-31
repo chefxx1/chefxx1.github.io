@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#f4e8d4"/>
 <title>For my mdwara 💕</title>
+<script>
+  // Already opened on this phone: skip the lock screen without a flash of it
+  try { if (localStorage.getItem('mdwara-unlocked-v1') === 'yes') document.documentElement.classList.add('unlocked'); } catch (e) {}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -58,101 +62,65 @@
     100% { transform: translateY(-100px) rotate(360deg) scale(1); opacity: 0; }
   }
 
-  /* Lock screen */
+  /* Lock screen: a night garden under her full moon. Every letter she types lights more of it. */
+  .unlocked .lock-screen { display: none; }
   .lock-screen {
-    position: fixed;
-    inset: 0;
-    background: linear-gradient(135deg, #fdf6ec 0%, #f4e8d4 50%, #e8dcc0 100%);
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    text-align: center;
-    animation: fadeIn 0.8s ease-out;
+    --ink: #fff4e4;
+    position: fixed; inset: 0; z-index: 100; overflow: hidden; isolation: isolate;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(5vh, env(safe-area-inset-top)) 24px 0; text-align: center; color: var(--ink);
+    background: radial-gradient(90% 45% at 50% 82%, #5a3568, transparent), linear-gradient(#070a22, #171a48 55%, #3a2a5c);
+    transition: opacity 1.3s ease .8s;
   }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .lock-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .lock-moon {
+    flex: none; width: min(44vw, 23vh, 220px); aspect-ratio: 1; margin-bottom: 3vh; border-radius: 50%;
+    background: url(hub/moon.webp) center / cover;
+    box-shadow: 0 0 calc(40px + var(--lit, 0) * 7px) rgba(255, 236, 205, .5), 0 0 calc(110px + var(--lit, 0) * 16px) rgba(190, 195, 255, .38);
+    animation: moonrise 1.8s var(--ease-out-expo) backwards;
+    transition: box-shadow .8s, transform 1.9s var(--ease-out-quint);
+  }
+  @keyframes moonrise { from { transform: translateY(38vh); opacity: 0; } }
 
-  .lock-icon {
-    font-size: 80px;
-    margin-bottom: 20px;
-    animation: swingLock 2s ease-in-out infinite;
-  }
-  @keyframes swingLock {
-    0%, 100% { transform: rotate(-10deg); }
-    50%      { transform: rotate(10deg); }
-  }
-
-  .lock-title {
-    font-family: 'Dancing Script', cursive;
-    font-size: 52px;
-    color: var(--brown-deep);
-    margin-bottom: 10px;
-  }
-  .lock-subtitle {
-    font-size: 18px;
-    color: var(--green-deep);
-    margin-bottom: 30px;
-  }
-
-  #passwordInput {
-    font-family: 'Quicksand', sans-serif;
-    font-size: 20px;
-    padding: 15px 25px;
-    border: 3px solid var(--brown-light);
-    border-radius: 50px;
-    background: white;
-    color: var(--brown-deep);
-    outline: none;
-    text-align: center;
-    width: 280px;
-    max-width: 90%;
-    transition: border-color 0.3s;
-  }
-  #passwordInput:focus { border-color: var(--pink-deep); }
-  #passwordInput.shake {
-    animation: shake 0.5s;
-    border-color: #e57373;
-  }
+  .lock-form { position: relative; z-index: 3; width: 100%; max-width: 340px; transition: opacity .35s; }
+  .lock-title { font: 700 clamp(34px, 10.6vw, 52px)/1.1 'Dancing Script', cursive; margin: 0 -60px 6px; white-space: nowrap; text-shadow: 0 2px 18px rgba(7, 10, 34, .8); }
+  .lock-subtitle { font-size: clamp(15px, 4.4vw, 17px); margin-bottom: 2.4vh; }
+  .lock-field { position: relative; }
+  .lock-field.shake { animation: shake .5s; }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     25%      { transform: translateX(-10px); }
     75%      { transform: translateX(10px); }
   }
-
+  #passwordInput {
+    width: 100%; height: 62px; padding: 0 66px; border-radius: 31px; outline: none; -webkit-appearance: none; appearance: none;
+    border: 1.5px solid rgba(255, 244, 228, .6); background: rgba(12, 14, 46, .62); color: var(--ink); caret-color: #ffd6e0;
+    font: 700 28px 'Dancing Script', cursive; text-align: center; transition: border-color .3s, box-shadow .3s;
+  }
+  #passwordInput::placeholder { font: 400 17px 'Quicksand', sans-serif; color: rgba(255, 244, 228, .74); }
+  #passwordInput::selection { background: rgba(255, 182, 193, .4); }
+  #passwordInput:focus { border-color: #ffe9bd; box-shadow: 0 0 26px rgba(255, 205, 120, .35); }
   .btn-unlock {
-    font-family: 'Quicksand', sans-serif;
-    font-size: 20px;
-    font-weight: 600;
-    padding: 15px 40px;
-    border: none;
-    border-radius: 50px;
-    background: linear-gradient(135deg, var(--green-light), var(--green));
-    color: white;
-    margin-top: 20px;
-    box-shadow: 0 8px 25px rgba(122, 155, 94, 0.4);
-    transition: transform 0.2s;
+    position: absolute; right: 7px; top: 7px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    border: 1.5px solid var(--ink); background: transparent; color: var(--ink); transition: transform .4s var(--ease-out-expo), background .3s, color .3s;
   }
-  .btn-unlock:hover { transform: scale(1.08); }
+  .btn-unlock svg { width: 20px; }
+  .btn-unlock:hover, .lock-screen.typing .btn-unlock { background: var(--ink); color: #171a48; }
+  .btn-unlock:active { transform: scale(.92); }
+  .btn-unlock:focus-visible { outline: 3px solid #ffb6c1; outline-offset: 3px; }
+  .lock-hint { margin-top: 12px; font-size: 15px; line-height: 1.5; min-height: 1.5em; text-shadow: 0 1px 10px rgba(7, 10, 34, .9); }
+  .lock-hint.wrong { color: #ffc2cf; font-weight: 600; }
 
-  .lock-hint {
-    margin-top: 20px;
-    font-size: 15px;
-    color: var(--brown);
-    font-style: italic;
-  }
-  .lock-error {
-    margin-top: 10px;
-    color: #e57373;
-    font-weight: 600;
-    min-height: 24px;
-  }
+  .lock-garden { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .lf { position: absolute; transform-origin: 50% 100%; animation: grow 1.6s var(--ease-out-expo) var(--t) backwards; transition: transform 1.7s cubic-bezier(.5, 0, .2, 1); }
+  @keyframes grow { from { scale: 0; } }
+  .lf img { display: block; width: 100%; transform-origin: 50% 100%; filter: brightness(.62) saturate(.85); animation: flSway var(--s) ease-in-out infinite alternate; transition: filter .7s, scale .9s var(--ease-out-expo); }
+  .lf.lit img { filter: none; scale: 1.1; }
 
-  .hide-anim { animation: fadeOut 0.6s ease-in forwards; }
-  @keyframes fadeOut {
-    to { opacity: 0; transform: scale(0.95); pointer-events: none; }
-  }
+  .lock-screen.open { opacity: 0; pointer-events: none; }
+  .open .lock-form { opacity: 0; }
+  .open .lock-moon { transform: translateY(16vh) scale(1.7); }
+  .open .lf { transform: translateX(var(--out)) rotate(var(--lean)); }
 
   /* HUB */
   .hub {
@@ -323,7 +291,6 @@
   @media (max-width: 600px) {
     .hub-title { font-size: 50px; }
     .hub { padding: 40px 16px calc(60px + env(safe-area-inset-bottom)); }
-    .lock-title { font-size: 40px; }
     .music-toggle { bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); width: 44px; height: 44px; font-size: 18px; }
   }
 
@@ -343,13 +310,18 @@
 
 <!-- 🔒 Lock screen -->
 <div class="lock-screen" id="lockScreen">
-  <div class="lock-icon">🔒</div>
-  <h2 class="lock-title">For Batoul's eyes only</h2>
-  <p class="lock-subtitle">Enter the secret word 💕</p>
-  <input type="text" id="passwordInput" placeholder="type here..." autocomplete="off" />
-  <button class="btn-unlock" onclick="checkPassword()">Unlock 🔓</button>
-  <p class="lock-hint">hint: it's what I call you 💕</p>
-  <p class="lock-error" id="lockError"></p>
+  <canvas aria-hidden="true"></canvas>
+  <div class="lock-moon" aria-hidden="true"></div>
+  <form class="lock-form" id="lockForm">
+    <h2 class="lock-title">For Batoul's eyes only</h2>
+    <p class="lock-subtitle">whisper the secret word to the moon</p>
+    <div class="lock-field" id="lockField">
+      <input type="text" id="passwordInput" placeholder="type here..." aria-label="The secret word" aria-describedby="lockHint" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+      <button class="btn-unlock" aria-label="Open"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
+    </div>
+    <p class="lock-hint" id="lockHint" role="status">hint: it's what I call you</p>
+  </form>
+  <div class="lock-garden" id="lockGarden" aria-hidden="true"></div>
 </div>
 
 <!-- 💐 Hub -->
@@ -680,10 +652,65 @@
     }
   });
 
-  // Lock screen — remembers unlock per browser
+  // ===== LOCK SCREEN: the night garden =====
+  function lightGarden(n) {   // n letters typed: a sixth of the flowers wakes up for each one
+    const lock = document.getElementById('lockScreen');
+    lock.style.setProperty('--lit', Math.min(n, 6));
+    lock.classList.toggle('typing', n > 0);
+    document.querySelectorAll('.lf').forEach((f) => f.classList.toggle('lit', f.dataset.g < n));
+  }
+  function startLock() {
+    const lock = document.getElementById('lockScreen'), garden = document.getElementById('lockGarden');
+    const input = document.getElementById('passwordInput'), hint = document.getElementById('lockHint');
+    const cv = lock.querySelector('canvas'), c = cv.getContext('2d'), st = {}, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    document.querySelector('meta[name="theme-color"]').content = '#070a22';
+    let W = 0, H = 0;
+    // rows from back to front: height off the ground, flower size, spacing, and what grows there
+    const ROWS = [
+      [.62, .62, .52, ['lavender', 'mogra', 'lavender', 'leaves']],
+      [.3, .9, .62, ['ranunculus', 'rose', 'tulip', 'marigold', 'peony']],
+      [-.26, 1.12, .8, ['peony', 'lotus', 'rose', 'ranunculus']],
+    ];
+    function plant() {
+      const b = Math.min(W * .42, H * .2, 230);
+      let i = 0, html = '';
+      for (const [y, size, gap, kinds] of ROWS) {
+        const n = Math.ceil(W / (b * gap)) + 1;
+        for (let k = 0; k < n; k++, i++) {
+          const x = k / (n - 1), w = b * size, side = x < .5 ? -1 : 1;
+          html += `<span class="lf" data-g="${i * 5 % 6}" style="left:${x * W - w / 2}px;bottom:${b * (y + .12 * Math.sin(i * 2.4))}px;width:${w}px;--t:${(.3 + Math.abs(x - .5) + i % 3 * .12).toFixed(2)}s;--s:${5 + i % 4}s;--r:${((x - .5) * 14).toFixed(1)}deg;--out:${side * (W * .5 + w)}px;--lean:${side * 25}deg"><img src="hub/${kinds[k % kinds.length]}-night.webp" alt=""></span>`;
+        }
+      }
+      garden.innerHTML = html;
+      lightGarden(input.value.trim().length);
+    }
+    function paint(t) {
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      drawStars(c, st, W, H, t, Math.round(90 + W / 12), .75);
+      drawPetals(c, st, W, H, t, ['#ffd3dc', '#ffe9d6', '#ff9db2']);
+    }
+    function size() {
+      if (W === lock.offsetWidth && Math.abs(H - lock.offsetHeight) < 160) return;   // ignore the address bar sliding away
+      W = lock.offsetWidth; H = lock.offsetHeight; cv.width = W * dpr; cv.height = H * dpr;
+      plant(); paint(5);
+    }
+    size();
+    window.addEventListener('resize', () => { if (!lock.classList.contains('open') && document.activeElement !== input) size(); });
+    input.addEventListener('input', () => {
+      lightGarden(input.value.trim().length);
+      if (hint.classList.contains('wrong')) { hint.classList.remove('wrong'); hint.textContent = "hint: it's what I call you"; }
+    });
+    document.getElementById('lockForm').addEventListener('submit', (e) => { e.preventDefault(); checkPassword(); });
+    if (!calm) requestAnimationFrame(function loop(now) {
+      if (lock.style.display === 'none') return;
+      paint(now / 1000); requestAnimationFrame(loop);
+    });
+  }
+
+  // Remembers unlock per browser
   const STORAGE_KEY = 'mdwara-unlocked-v1';
   function showHub() {
-    document.getElementById('lockScreen').style.display = 'none';
+    document.querySelector('meta[name="theme-color"]').content = '#f4e8d4';
     setTimeout(startCards, 0);
     const hub = document.getElementById('hub');
     hub.style.display = 'block';
@@ -694,6 +721,8 @@
 
   if (localStorage.getItem(STORAGE_KEY) === 'yes') {
     showHub();
+  } else {
+    startLock();
   }
 
   // 🎶 Start music on FIRST user interaction (browser autoplay policy)
@@ -716,29 +745,32 @@
     }
   }, 2000);
 
+  let opening = false;
   function checkPassword() {
-    const input = document.getElementById('passwordInput').value.trim().toLowerCase();
+    if (opening) return;
+    const inputEl = document.getElementById('passwordInput'), field = document.getElementById('lockField');
+    const hint = document.getElementById('lockHint'), lock = document.getElementById('lockScreen');
     const accepted = ['mdwara', 'batoul', 'mdwarti', 'my mdwara'];
-    const errorEl = document.getElementById('lockError');
-    const inputEl = document.getElementById('passwordInput');
 
-    if (accepted.includes(input)) {
-      errorEl.textContent = '';
-      localStorage.setItem(STORAGE_KEY, 'yes');
+    if (accepted.includes(inputEl.value.trim().toLowerCase())) {
+      opening = true;
+      try { localStorage.setItem(STORAGE_KEY, 'yes'); } catch (e) {}
       // 🎵 sparkly chime + start ambient music
       try { playChime(); startAmbient(); } catch (e) {}
-      document.getElementById('lockScreen').classList.add('hide-anim');
-      setTimeout(showHub, 550);
+      inputEl.blur();
+      lightGarden(99);
+      lock.classList.add('open');          // the flowers part, the moon comes closer, the night fades
+      setTimeout(showHub, 800);
+      setTimeout(() => { lock.style.display = 'none'; }, 2200);
     } else {
-      errorEl.textContent = 'hmm, try again my love 💕';
-      inputEl.classList.add('shake');
-      setTimeout(() => inputEl.classList.remove('shake'), 500);
+      hint.textContent = 'hmm, try again my love 💕';
+      hint.classList.add('wrong');
+      lightGarden(0);
+      inputEl.select();
+      field.classList.add('shake');
+      setTimeout(() => field.classList.remove('shake'), 500);
     }
   }
-
-  document.getElementById('passwordInput').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') checkPassword();
-  });
 </script>
 
 </body>

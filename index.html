@@ -33,7 +33,7 @@
     cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 32 32'><path d='M16 28 C16 28 4 19 4 11 C4 6 8 3 12 3 C14 3 16 5 16 7 C16 5 18 3 20 3 C24 3 28 6 28 11 C28 19 16 28 16 28 Z' fill='%23ff87a2' stroke='%23ff5577' stroke-width='1.5'/></svg>") 14 14, auto;
   }
 
-  button, a, .hub-card { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M16 28 C16 28 4 19 4 11 C4 6 8 3 12 3 C14 3 16 5 16 7 C16 5 18 3 20 3 C24 3 28 6 28 11 C28 19 16 28 16 28 Z' fill='%23ff5577' stroke='%23cc1144' stroke-width='1.8'/></svg>") 16 16, pointer; }
+  button, a { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M16 28 C16 28 4 19 4 11 C4 6 8 3 12 3 C14 3 16 5 16 7 C16 5 18 3 20 3 C24 3 28 6 28 11 C28 19 16 28 16 28 Z' fill='%23ff5577' stroke='%23cc1144' stroke-width='1.8'/></svg>") 16 16, pointer; }
 
   input { cursor: text; }
 
@@ -225,238 +225,72 @@
     margin-bottom: 40px;
   }
 
+/*CARDS*/
+  .hub-flowers { display: flex; justify-content: center; align-items: flex-end; height: 92px; }
+  .hub-flowers img { height: 84px; margin: 0 -9px; }
+  .hub-flowers img:nth-child(2) { height: 92px; z-index: 1; }
+  @media (max-width: 600px) { .hub-counter { font-size: 14px; padding: 10px 14px; white-space: nowrap; } }
+
+  /* Each card is a little world: painted sky, canvas for things that move, real flowers in layers */
   .hub-card {
-    position: relative;
-    display: block;
-    padding: 40px 28px 32px;
-    border-radius: 28px;
-    text-decoration: none;
-    text-align: center;
-    overflow: hidden;
-    transition: transform 0.45s var(--ease-out-expo), box-shadow 0.45s var(--ease-out-expo);
-    min-height: 360px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    --ink: #fff4e4; --shade: 8, 10, 34;
+    position: relative; display: block; height: 500px; overflow: hidden; isolation: isolate;
+    border-radius: 28px; text-decoration: none; text-align: left; color: var(--ink);
+    background: var(--sky); box-shadow: 0 18px 44px rgba(var(--shade), .34);
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .5s var(--ease-out-expo), box-shadow .5s;
   }
+  .hub-card:hover { box-shadow: 0 26px 60px rgba(var(--shade), .5); }
+  .hub-card:active { transform: scale(.98); }
+  .hub-card:focus-visible { outline: 4px solid var(--pink-deep); outline-offset: 4px; }
+  .hub-card canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .art { position: absolute; inset: 0; pointer-events: none; }
+  /* --d: how far a layer slides while scrolling (nearer things move more) */
+  .art > * { translate: calc(var(--tx, 0) * var(--d, 0) * 1px) calc(var(--p, 0) * var(--d, 0) * 1px); }
+  .fl { position: absolute; left: var(--x); bottom: var(--y); width: var(--w); margin-left: calc(var(--w) / -2); }
+  .fl img { display: block; width: 100%; transform-origin: 50% 100%; animation: flSway var(--s, 6s) ease-in-out infinite alternate; }
+  @keyframes flSway { from { transform: rotate(calc(var(--r, 0deg) - 2.5deg)); } to { transform: rotate(calc(var(--r, 0deg) + 2.5deg)); } }
 
-  .hub-card:hover {
-    transform: translateY(-8px) scale(1.02);
-  }
+  .cap { position: absolute; inset: auto 0 0; z-index: 5; padding: 110px 24px 24px; background: linear-gradient(transparent, rgba(var(--shade), .78) 48%, rgba(var(--shade), .92)); }
+  .hub-card-title { font-family: 'Dancing Script', cursive; font-size: 38px; line-height: 1.1; margin-bottom: 6px; }
+  .hub-card-desc { font-size: 15.5px; line-height: 1.5; padding-right: 64px; text-wrap: pretty; }
+  .hub-card-cta { position: absolute; right: 20px; bottom: 24px; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; transition: transform .4s var(--ease-out-expo), background .3s, color .3s; }
+  .hub-card-cta svg { width: 20px; }
+  .hub-card:hover .hub-card-cta { transform: translateX(4px); background: var(--ink); color: rgb(var(--shade)); }
 
-  /* Card 1 — warm pink/cream (apology #1) */
-  .hub-card-1 {
-    background: linear-gradient(135deg, #fff5ea 0%, #ffe8d6 50%, #ffd6cf 100%);
-    border: 3px solid var(--brown-light);
-    box-shadow: 0 15px 40px rgba(255, 135, 162, 0.25);
-  }
-  .hub-card-1:hover {
-    box-shadow: 0 22px 55px rgba(255, 135, 162, 0.4);
-  }
+  .w-year { --sky: linear-gradient(#070a22, #1a1c4a 55%, #43305f); }
+  .w-year .big { position: absolute; top: 17%; left: 0; right: 0; text-align: center; font: 700 104px/1 'Dancing Script', cursive; color: #ffe9bd; text-shadow: 0 0 18px rgba(255, 205, 120, .75), 0 0 60px rgba(255, 160, 90, .5); }
 
-  /* Card 2 — starry night */
-  .hub-card-2 {
-    background: linear-gradient(135deg, #1a1a3e 0%, #2a1a4e 50%, #3a1a4a 100%);
-    border: 3px solid #6b4a8a;
-    box-shadow: 0 15px 40px rgba(40, 20, 80, 0.4);
-    color: #f8e4c8;
-  }
-  .hub-card-2:hover {
-    box-shadow: 0 22px 55px rgba(255, 200, 220, 0.4);
-  }
+  .w-sorry { --shade: 40, 33, 54; --sky: linear-gradient(#59566f, #8a7590 45%, #b58a92); }
+  .w-sorry .hero img { animation: none; transform-origin: 46% 100%; transform: rotate(34deg); transition: transform 4.5s cubic-bezier(.45, 0, .2, 1) 1s; filter: brightness(.82) saturate(.85); }
+  .w-sorry.seen .hero img { transform: rotate(3deg); filter: none; transition: transform 4.5s cubic-bezier(.45, 0, .2, 1) 1s, filter 4.5s 1s; }
+  .w-sorry .glow { position: absolute; inset: 0; background: radial-gradient(70% 45% at 50% 34%, rgba(255, 214, 190, .75), transparent); opacity: 0; transition: opacity 5s 1.4s; }
+  .w-sorry.seen .glow { opacity: 1; }
 
-  /* Card 2 starry background */
-  .hub-card-2 .stars-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.7;
-  }
-  .hub-card-2 .star-dot {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: white;
-    border-radius: 50%;
-    box-shadow: 0 0 4px white;
-    animation: twinkle 2s ease-in-out infinite;
-  }
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.3; }
-    50%      { opacity: 1; }
-  }
-  .hub-card-2 .moon-mini {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fffae8, #ffe5b4 60%, #c89a5e);
-    box-shadow: 0 0 20px rgba(255, 230, 180, 0.6);
-  }
+  .w-stars { --shade: 16, 10, 44; --sky: radial-gradient(90% 50% at 70% 78%, #4b2a66, transparent), linear-gradient(#060820, #15123c 60%, #2a1a4e); }
+  .letter { position: absolute; left: 50%; bottom: 31%; width: 56%; margin-left: -28%; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .5)); }
+  .letter svg { display: block; width: 100%; animation: bob 5s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(5px) rotate(-4deg); } to { transform: translateY(-7px) rotate(-1deg); } }
 
-  /* Card 3 — rose/blush (the page Batoul made for me) */
-  .hub-card-3 {
-    background: linear-gradient(135deg, #fbe3ea 0%, #f7c9d8 55%, #f2aac4 100%);
-    border: 3px solid #e0567a;
-    box-shadow: 0 15px 40px rgba(194, 59, 96, 0.28);
-    color: #5a3040;
-  }
-  .hub-card-3:hover {
-    box-shadow: 0 22px 55px rgba(194, 59, 96, 0.45);
-  }
-  .hub-card-3 .hub-card-title { color: #c23b60; }
-  .hub-card-3 .hub-card-desc { color: #8a4159; }
-  .hub-card-3 .hub-card-cta {
-    background: linear-gradient(135deg, #e0567a, #c23b60);
-    color: white;
-    box-shadow: 0 6px 20px rgba(194, 59, 96, 0.5);
-  }
-  /* little "from Batoul" ribbon on card 3 */
-  .card-ribbon {
-    position: absolute;
-    top: 16px;
-    right: -34px;
-    transform: rotate(35deg);
-    background: linear-gradient(135deg, #e0567a, #c23b60);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    padding: 4px 40px;
-    z-index: 3;
-    box-shadow: 0 4px 12px rgba(194, 59, 96, 0.4);
-  }
+  .w-bouquet { --ink: #6d1f3d; --shade: 255, 226, 234; --sky: radial-gradient(75% 48% at 50% 36%, #fffaf3, transparent), linear-gradient(#ffe6ea, #f8bfd0); box-shadow: 0 18px 44px rgba(194, 59, 96, .3); }
+  .w-bouquet:hover { box-shadow: 0 26px 60px rgba(194, 59, 96, .42); }
+  .w-bouquet .fl { scale: 0; transition: scale 1.5s var(--ease-out-expo) var(--t, 0s); transform-origin: 50% 100%; }
+  .w-bouquet.seen .fl { scale: 1; }
+  .paper { position: absolute; left: 50%; bottom: 21%; width: 78%; margin-left: -39%; filter: drop-shadow(0 8px 12px rgba(150, 50, 80, .22)); }
+  .w-bouquet .cap { padding-top: 56px; }
+  .paper svg { display: block; width: 100%; }
 
-  /* Card 4 — bouquet (a blooming gift from me) */
-  .hub-card-4 {
-    background: linear-gradient(135deg, #fff1f6 0%, #ffd9e6 55%, #f7b6cf 100%);
-    border: 3px solid var(--pink-deep);
-    box-shadow: 0 15px 40px rgba(226, 86, 122, 0.28);
-    color: #7a2f4a;
-  }
-  .hub-card-4:hover {
-    box-shadow: 0 22px 55px rgba(226, 86, 122, 0.45);
-  }
-  .hub-card-4 .hub-card-title { color: #c23b60; }
-  .hub-card-4 .hub-card-desc { color: #93465f; }
-  .hub-card-4 .hub-card-cta {
-    background: linear-gradient(135deg, #e0567a, #c23b60);
-    color: white;
-    box-shadow: 0 6px 20px rgba(194, 59, 96, 0.5);
-  }
-  .hub-card-4 .card-icon { animation: bloomSpin 3.5s ease-in-out infinite; }
-  @keyframes bloomSpin {
-    0%, 100% { transform: scale(1) rotate(-6deg); }
-    50%      { transform: scale(1.14) rotate(6deg); }
-  }
+  .w-travel { --shade: 20, 26, 62; --sky: linear-gradient(#070d2a, #1c2a5e 50%, #5c5f9c 78%, #b48fae); }
+  .moon { position: absolute; left: 50%; top: 13%; width: 47%; margin-left: -23.5%; border-radius: 50%; box-shadow: 0 0 50px rgba(220, 228, 255, .5), 0 0 130px rgba(180, 195, 255, .38); }
+  .cloud { position: absolute; left: -45%; width: 190%; max-width: none; animation: drift 26s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-5%); } to { transform: translateX(7%); } }
 
-
-  /* Card 5 — New Year night */
-  .hub-card-5 {
-    border-color: #b8963c !important;
-    box-shadow: 0 15px 40px rgba(255, 196, 80, 0.28) !important;
-  }
-  .hub-card-5:hover {
-    box-shadow: 0 22px 55px rgba(255, 196, 80, 0.45) !important;
-  }
-  .hub-card-5 .hub-card-title {
-    color: #f8e4c8 !important;
-    text-shadow: 0 0 24px rgba(255,220,160,.5), 0 1px 2px rgba(0,0,0,.3) !important;
-  }
-  .hub-card-5 .hub-card-cta {
-    background: rgba(248,228,200,.15);
-    color: #f8e4c8;
-    border: 1px solid rgba(248,228,200,.5);
-    backdrop-filter: blur(8px);
-  }
-  .hub-card-5 .card-icon { animation: sparkle 2s ease-in-out infinite; }
-  @keyframes sparkle {
-    0%, 100% { transform: scale(1) rotate(-4deg); filter: brightness(1); }
-    50%       { transform: scale(1.14) rotate(4deg); filter: brightness(1.3); }
-  }
-
-  .card-icon {
-    position: relative;
-    z-index: 2;
-    font-size: 60px;
-    margin-bottom: 10px;
-    animation: cardIcon 2.5s ease-in-out infinite;
-  }
-  @keyframes cardIcon {
-    0%, 100% { transform: scale(1) rotate(-3deg); }
-    50%      { transform: scale(1.08) rotate(3deg); }
-  }
-
-  /* Drawing heart inside card 1 */
-  .card-heart-svg {
-    width: 70px;
-    height: 70px;
-    margin: 0 auto 12px;
-    display: block;
-    filter: drop-shadow(0 4px 10px rgba(255, 135, 162, 0.4));
-    animation: cardHeartBeat 1.4s ease-in-out infinite;
-  }
-  @keyframes cardHeartBeat {
-    0%, 100% { transform: scale(1); }
-    25%      { transform: scale(1.12); }
-    50%      { transform: scale(1); }
-    75%      { transform: scale(1.06); }
-  }
-
-  .hub-card-title {
-    font-family: 'Dancing Script', cursive;
-    font-size: 38px;
-    margin-bottom: 8px;
-    position: relative;
-    z-index: 2;
-  }
-  .hub-card-1 .hub-card-title { color: var(--brown-deep); }
-  .hub-card-2 .hub-card-title {
-    color: #fff4e0;
-    text-shadow: 0 0 20px rgba(255, 214, 224, 0.45), 0 1px 2px rgba(0,0,0,0.3);
-  }
-
-  .hub-card-desc {
-    font-size: 16px;
-    line-height: 1.6;
-    margin-bottom: 22px;
-    font-style: italic;
-    position: relative;
-    z-index: 2;
-    padding: 0 8px;
-  }
-  .hub-card-1 .hub-card-desc { color: var(--brown); }
-  .hub-card-2 .hub-card-desc { color: rgba(248, 228, 200, 0.85); }
-
-  .hub-card-cta {
-    display: inline-block;
-    font-family: 'Quicksand', sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-    padding: 12px 28px;
-    border-radius: 50px;
-    letter-spacing: 1px;
-    position: relative;
-    z-index: 2;
-    transition: transform 0.2s;
-  }
-  .hub-card-1 .hub-card-cta {
-    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
-    color: white;
-    box-shadow: 0 6px 20px rgba(255, 135, 162, 0.5);
-  }
-  .hub-card-2 .hub-card-cta {
-    background: rgba(248, 228, 200, 0.15);
-    color: #f8e4c8;
-    border: 1px solid rgba(248, 228, 200, 0.5);
-    backdrop-filter: blur(8px);
-  }
-  .hub-card:hover .hub-card-cta {
-    transform: scale(1.08);
-  }
-
+  .w-you { --shade: 88, 18, 48; --sky: radial-gradient(90% 55% at 50% 30%, #f0889f, transparent), linear-gradient(#d9607f, #9c2d55); }
+  .pola { position: absolute; left: var(--x); top: var(--y); width: 47%; padding: 3% 3% 10%; background: #fffaf2; border-radius: 3px; box-shadow: 0 12px 26px rgba(60, 5, 28, .42); rotate: 0deg; transition: rotate 1.4s var(--ease-out-expo) var(--t); }
+  .pola img { display: block; width: 100%; aspect-ratio: 9 / 10; object-fit: cover; }
+  .w-you.seen .pola { rotate: var(--r); }
+  @media (prefers-reduced-motion: reduce) { .fl, .pola, .hero img, .glow { transition: none !important; } }
+/*END*/
   .hub-footer {
     margin-top: 30px;
     font-family: 'Dancing Script', cursive;
@@ -489,9 +323,6 @@
   @media (max-width: 600px) {
     .hub-title { font-size: 50px; }
     .hub { padding: 40px 16px calc(60px + env(safe-area-inset-bottom)); }
-    .hub-card { padding: 32px 22px 26px; min-height: 320px; }
-    .hub-card-title { font-size: 32px; }
-    .hub-card-desc { font-size: 15px; }
     .lock-title { font-size: 40px; }
     .music-toggle { bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); width: 44px; height: 44px; font-size: 18px; }
   }
@@ -503,7 +334,6 @@
       transition-duration: 0.001ms !important;
     }
     .floating-heart { display: none; }
-    .hub-card:hover { transform: none; }
   }
 </style>
 </head>
@@ -524,90 +354,76 @@
 
 <!-- 💐 Hub -->
 <div class="hub" id="hub" style="display:none;">
-  <div class="hub-flowers">🌸🌼🌸</div>
+  <div class="hub-flowers"><img src="hub/peony-day.webp" alt=""><img src="hub/ranunculus-day.webp" alt=""><img src="hub/mogra-day.webp" alt=""></div>
   <div class="hub-pre">welcome back, my mdwara 💕</div>
   <h1 class="hub-title">Your Little Garden</h1>
   <p class="hub-sub">every petal here was made for you — pick one to open 🌷</p>
   <div class="hub-counter">🌱 <span id="liveCounter">calculating…</span> 🌱</div>
 
-  <div class="hub-cards">
-    <a href="apology1.html" class="hub-card hub-card-1">
-      <svg class="card-heart-svg" viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="hubHeart1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffb6c1"/>
-            <stop offset="100%" stop-color="#ff87a2"/>
-          </linearGradient>
-        </defs>
-        <path d="M50,82 C50,82 8,55 8,30 C8,16 19,8 30,8 C40,8 47,14 50,22 C53,14 60,8 70,8 C81,8 92,16 92,30 C92,55 50,82 50,82 Z"
-              fill="url(#hubHeart1)" stroke="#ff5577" stroke-width="2"/>
-      </svg>
-      <h2 class="hub-card-title">I'm Sorry, Batoul</h2>
-      <p class="hub-card-desc">
-        the first time I asked you to forgive me 🌸<br>
-        with all my promises, our days counter, and the little cat 🐱
-      </p>
-      <span class="hub-card-cta">open 💕</span>
+<!--CARDS-->
+  <div class="hub-cards worlds">
+    <a href="newyear.html" class="hub-card w-year" data-scene="fireworks">
+      <div class="art" aria-hidden="true">
+        <canvas></canvas><div class="big" style="--d:-14">2027</div><span class="fl" style="--x:10%;--y:33%;--w:34%;--d:8;--r:-4deg;--s:7s;--t:0s"><img src="hub/mogra-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:34%;--y:34%;--w:30%;--d:10;--r:3deg;--s:5s;--t:0s"><img src="hub/lavender-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:62%;--y:34%;--w:32%;--d:8;--r:5deg;--s:6s;--t:0s"><img src="hub/mogra-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:90%;--y:32%;--w:34%;--d:12;--r:6deg;--s:7s;--t:0s"><img src="hub/lavender-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:22%;--y:22%;--w:44%;--d:22;--r:-6deg;--s:6s;--t:0s"><img src="hub/rose-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:56%;--y:24%;--w:42%;--d:20;--r:4deg;--s:7s;--t:0s"><img src="hub/ranunculus-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:84%;--y:20%;--w:40%;--d:26;--r:8deg;--s:5s;--t:0s"><img src="hub/tulip-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:3%;--y:10%;--w:54%;--d:36;--r:-8deg;--s:8s;--t:0s"><img src="hub/peony-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:45%;--y:9%;--w:46%;--d:34;--r:2deg;--s:7s;--t:0s"><img src="hub/lotus-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:94%;--y:5%;--w:56%;--d:40;--r:8deg;--s:6s;--t:0s"><img src="hub/rose-night.webp" alt="" loading="lazy"></span>
+      </div>
+      <div class="cap">
+        <h2 class="hub-card-title">Happy New Year</h2>
+        <p class="hub-card-desc">a garden blooms at midnight<br>open it, mdwara, 2027 is yours</p>
+        <span class="hub-card-cta" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M11 4l6 6-6 6"/></svg></span>
+      </div>
     </a>
-
-    <a href="forever.html" class="hub-card hub-card-2">
-      <div class="stars-bg" id="cardStars"></div>
-      <div class="moon-mini"></div>
-      <div class="card-icon">🌙</div>
-      <h2 class="hub-card-title">Still Yours, mdwara</h2>
-      <p class="hub-card-desc">
-        a letter I wrote under the stars ✨<br>
-        for the way I want to love you, every night
-      </p>
-      <span class="hub-card-cta">open ✨</span>
+    <a href="apology1.html" class="hub-card w-sorry" data-scene="rain">
+      <div class="art" aria-hidden="true">
+        <div class="glow"></div><span class="fl" style="--x:12%;--y:27%;--w:46%;--d:10;--r:-8deg;--s:7s;--t:0s"><img src="hub/leaves-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:90%;--y:27%;--w:48%;--d:10;--r:8deg;--s:8s;--t:0s"><img src="hub/leaves-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:16%;--y:24%;--w:34%;--d:20;--r:-8deg;--s:7s;--t:0s"><img src="hub/mogra-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:86%;--y:25%;--w:34%;--d:20;--r:9deg;--s:6s;--t:0s"><img src="hub/mogra-day.webp" alt="" loading="lazy"></span><span class="fl hero" style="--x:49%;--y:27%;--w:64%;--d:28;--r:0deg;--s:6s;--t:0s"><img src="hub/rose-day.webp" alt="" loading="lazy"></span><canvas></canvas>
+      </div>
+      <div class="cap">
+        <h2 class="hub-card-title">I'm Sorry, Batoul</h2>
+        <p class="hub-card-desc">the first time I asked you to forgive me, with all my promises, our days counter and the little cat</p>
+        <span class="hub-card-cta" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M11 4l6 6-6 6"/></svg></span>
+      </div>
     </a>
-
-    <a href="bouquet.html" class="hub-card hub-card-4">
-      <div class="card-icon">💐</div>
-      <h2 class="hub-card-title">A Bouquet For You</h2>
-      <p class="hub-card-desc">
-        tap it and watch it bloom 🌸<br>
-        a little garden I grew back for you, with our memories inside 💕
-      </p>
-      <span class="hub-card-cta">open 💐</span>
+    <a href="forever.html" class="hub-card w-stars" data-scene="heart">
+      <div class="art" aria-hidden="true">
+        <canvas></canvas><span class="fl" style="--x:12%;--y:29%;--w:34%;--d:10;--r:-7deg;--s:6s;--t:0s"><img src="hub/lavender-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:88%;--y:29%;--w:34%;--d:10;--r:7deg;--s:7s;--t:0s"><img src="hub/lavender-night.webp" alt="" loading="lazy"></span><div class="letter" style="--d:18"><svg viewBox="0 0 220 150"><rect x="2" y="2" width="216" height="146" rx="7" fill="#f3dfc2"/><path d="M2 142 88 72M218 142 132 72" stroke="#cfae86" stroke-width="2"/><path d="M4 6q2-4 7-4h198q5 0 7 4l-98 84q-8 6-16 0Z" fill="#fff0d9" stroke="#d9bb94" stroke-width="1.5"/><circle cx="110" cy="84" r="21" fill="#b3204c"/><circle cx="110" cy="84" r="16" fill="#cf3563"/><path d="M110 95c-13-9-12-19-5-19 3 0 5 3 5 4 0-1 2-4 5-4 7 0 8 10-5 19Z" fill="#8f1339"/></svg></div><span class="fl" style="--x:6%;--y:15%;--w:46%;--d:30;--r:-8deg;--s:7s;--t:0s"><img src="hub/peony-night.webp" alt="" loading="lazy"></span><span class="fl" style="--x:95%;--y:15%;--w:46%;--d:30;--r:8deg;--s:6s;--t:0s"><img src="hub/rose-night.webp" alt="" loading="lazy"></span>
+      </div>
+      <div class="cap">
+        <h2 class="hub-card-title">Still Yours, mdwara</h2>
+        <p class="hub-card-desc">a letter I wrote under the stars, for the way I want to love you, every night</p>
+        <span class="hub-card-cta" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M11 4l6 6-6 6"/></svg></span>
+      </div>
     </a>
-
-    <a href="travel.html" class="hub-card hub-card-2">
-      <div class="stars-bg" id="cardStars2"></div>
-      <div class="moon-mini"></div>
-      <div class="card-icon">✈️</div>
-      <h2 class="hub-card-title">Travel Safe, cutie</h2>
-      <p class="hub-card-desc">
-        you're going away for a little while ✈️<br>
-        open this before you fly — I'll be under the same moon 🌙
-      </p>
-      <span class="hub-card-cta">open 💛</span>
+    <a href="bouquet.html" class="hub-card w-bouquet" data-scene="petals">
+      <div class="art" aria-hidden="true">
+        <div class="paper" style="--d:12"><svg viewBox="0 0 260 190"><path d="M4 34 60 8l70 14 72-16 54 30-88 150H92Z" fill="#dcae82"/></svg></div><span class="fl" style="--x:26%;--y:44%;--w:44%;--d:8;--r:-34deg;--s:7s;--t:0.1s"><img src="hub/leaves-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:74%;--y:44%;--w:44%;--d:8;--r:34deg;--s:8s;--t:0.15s"><img src="hub/leaves-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:36%;--y:52%;--w:30%;--d:10;--r:-12deg;--s:6s;--t:0.5s"><img src="hub/lavender-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:65%;--y:52%;--w:30%;--d:10;--r:14deg;--s:7s;--t:0.55s"><img src="hub/lavender-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:50%;--y:53%;--w:34%;--d:12;--r:0deg;--s:6s;--t:0.45s"><img src="hub/tulip-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:25%;--y:43%;--w:30%;--d:14;--r:-24deg;--s:7s;--t:0.35s"><img src="hub/mogra-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:76%;--y:43%;--w:31%;--d:14;--r:24deg;--s:6s;--t:0.4s"><img src="hub/marigold-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:37%;--y:42%;--w:36%;--d:16;--r:-10deg;--s:7s;--t:0.25s"><img src="hub/ranunculus-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:63%;--y:42%;--w:40%;--d:16;--r:10deg;--s:6s;--t:0.3s"><img src="hub/peony-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:49%;--y:35%;--w:42%;--d:20;--r:0deg;--s:7s;--t:0.1s"><img src="hub/rose-day.webp" alt="" loading="lazy"></span><div class="paper" style="--d:20"><svg viewBox="0 0 260 190"><path d="M4 66q62 34 126 32T256 64L166 188H94Z" fill="#f3d3ac"/><path d="M4 66q50 40 112 56l-10 66H94Z" fill="#ecc598"/><path d="M256 64q-44 44-112 60l22 64Z" fill="#e3b888"/><path d="M130 142c-34-26-52-14-46 2 5 12 28 8 46-2 34-26 52-14 46 2-5 12-28 8-46-2Zm-3 4-22 40m28-40 22 40" fill="#d8476f" stroke="#c23b60" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></div><canvas></canvas>
+      </div>
+      <div class="cap">
+        <h2 class="hub-card-title">A Bouquet For You</h2>
+        <p class="hub-card-desc">tap it and watch it bloom<br>with our memories inside</p>
+        <span class="hub-card-cta" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M11 4l6 6-6 6"/></svg></span>
+      </div>
     </a>
-
-    <a href="for_you.html" class="hub-card hub-card-3">
-      <div class="card-ribbon">from Batoul 💌</div>
-      <div class="card-icon">💝</div>
-      <h2 class="hub-card-title">For You</h2>
-      <p class="hub-card-desc">
-        the beautiful page you made for me 💝 — our memories, our photos 📸<br>
-        I keep it right here, so I can open it whenever I miss you 💕
-      </p>
-      <span class="hub-card-cta">open 💗</span>
+    <a href="travel.html" class="hub-card w-travel" data-scene="plane">
+      <div class="art" aria-hidden="true">
+        <img class="moon" style="--d:-16" src="hub/moon.webp" alt="" loading="lazy"><canvas></canvas><div style="--d:12;position:absolute;inset:0"><img class="cloud" style="bottom:22%" src="hub/clouds-1.webp" alt="" loading="lazy"></div><div style="--d:34;position:absolute;inset:0"><img class="cloud" style="bottom:2%;animation-duration:17s;animation-direction:alternate-reverse" src="hub/clouds-2.webp" alt="" loading="lazy"></div>
+      </div>
+      <div class="cap">
+        <h2 class="hub-card-title">Travel Safe, cutie</h2>
+        <p class="hub-card-desc">open this before you fly<br>I'll be under the same moon</p>
+        <span class="hub-card-cta" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M11 4l6 6-6 6"/></svg></span>
+      </div>
     </a>
-
-    <a href="newyear.html" class="hub-card hub-card-2 hub-card-5">
-      <div class="stars-bg" id="cardStars3"></div>
-      <div class="moon-mini"></div>
-      <div class="card-icon">🎆</div>
-      <h2 class="hub-card-title">Happy New Year ✨</h2>
-      <p class="hub-card-desc">
-        a garden blooms at midnight 🌸<br/>
-        open it, mdwara — 2027 is yours 🌙
-      </p>
-      <span class="hub-card-cta">open 🎇</span>
+    <a href="for_you.html" class="hub-card w-you" data-scene="petals2">
+      <div class="art" aria-hidden="true">
+        <div class="pola" style="--x:5%;--y:6%;--r:-11deg;--d:8;--t:0.1s"><img src="hub/photo-b.webp" alt="" loading="lazy"></div><div class="pola" style="--x:49%;--y:9%;--r:9deg;--d:14;--t:0.2s"><img src="hub/photo-c.webp" alt="" loading="lazy"></div><div class="pola" style="--x:26%;--y:25%;--r:-3deg;--d:22;--t:0s"><img src="hub/photo-a.webp" alt="" loading="lazy"></div><span class="fl" style="--x:7%;--y:22%;--w:42%;--d:34;--r:-10deg;--s:7s;--t:0s"><img src="hub/peony-day.webp" alt="" loading="lazy"></span><span class="fl" style="--x:93%;--y:23%;--w:36%;--d:34;--r:10deg;--s:6s;--t:0s"><img src="hub/ranunculus-day.webp" alt="" loading="lazy"></span><canvas></canvas>
+      </div>
+      <div class="cap">
+        <h2 class="hub-card-title">For You</h2>
+        <p class="hub-card-desc">the beautiful page you made for me, Batoul. I keep it right here for whenever I miss you</p>
+        <span class="hub-card-cta" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M11 4l6 6-6 6"/></svg></span>
+      </div>
     </a>
   </div>
-
+<!--END-->
   <div class="hub-footer">made with 💚 just for you, Batoul</div>
 </div>
 
@@ -646,20 +462,111 @@
   for (let i = 0; i < 8; i++) setTimeout(spawnHeart, i * 400);
   setInterval(spawnHeart, 600);
 
-  // Twinkling stars on the starry cards
-  ['cardStars', 'cardStars2', 'cardStars3'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    for (let i = 0; i < 18; i++) {
-      const s = document.createElement('div');
-      s.className = 'star-dot';
-      s.style.left = Math.random() * 100 + '%';
-      s.style.top  = Math.random() * 100 + '%';
-      s.style.animationDelay = (Math.random() * 2) + 's';
-      el.appendChild(s);
+//CARDS
+  // ===== CARD WORLDS: only the cards on screen are animated =====
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function drawStars(c, st, w, h, t, n, bottom) {
+    st.stars = st.stars || Array.from({ length: n }, () => [Math.random(), Math.random() * bottom, rand(.4, 1.4), rand(0, 6.3)]);
+    c.fillStyle = '#fff';
+    for (const [x, y, r, f] of st.stars) { c.globalAlpha = .35 + .6 * Math.abs(Math.sin(t * .8 + f)); c.beginPath(); c.arc(x * w, y * h, r, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+  }
+  function drawPetals(c, st, w, h, t, colors) {
+    st.pet = st.pet || Array.from({ length: 13 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: rand(5, 10), v: rand(.03, .07), f: rand(0, 6), c: colors[i % colors.length] }));
+    for (const p of st.pet) {
+      const y = ((p.y + t * p.v) % 1.1) - .05, x = p.x + Math.sin(t * .7 + p.f) * .05;
+      c.save(); c.translate(x * w, y * h); c.rotate(t * .6 + p.f); c.scale(1, .45 + .4 * Math.sin(t * 1.3 + p.f)); c.fillStyle = p.c; c.globalAlpha = .85;
+      c.beginPath(); c.moveTo(0, p.s); c.bezierCurveTo(-p.s * 1.1, 0, -p.s * .6, -p.s, 0, -p.s * .7); c.bezierCurveTo(p.s * .6, -p.s, p.s * 1.1, 0, 0, p.s); c.fill(); c.restore();
     }
-  });
+  }
+  const SCENES = {
+    fireworks(c, st, w, h, t) {
+      drawStars(c, st, w, h, t, 60, .6);
+      st.b = st.b || [0, 1.1, 2.1].map((d, i) => ({ at: d - 3 - i, wait: 0 }));
+      c.globalCompositeOperation = 'lighter';
+      for (const b of st.b) {
+        if (!b.sp || t - b.at > 2.6 + b.wait) {
+          b.at = b.sp ? t : t - rand(.5, 1.4); b.wait = rand(0, .4); b.x = rand(.14, .86) * w; b.y = rand(.09, .36) * h; b.R = rand(.17, .3) * w;
+          b.c = ['255,206,120', '255,140,175', '196,160,255', '255,232,196'][Math.floor(Math.random() * 4)];
+          b.sp = Array.from({ length: 64 }, (_, i) => [i * 2.4, Math.sqrt((i + .5) / 64) * rand(.9, 1.08)]);
+        }
+        const a = t - b.at; if (a < 0 || a > 2.6) continue;
+        const at = (q) => 1 - Math.exp(-3 * Math.max(q, 0)), g = 7 * a * a, fade = (1 - a / 2.6);
+        c.lineCap = 'round'; c.lineWidth = 2.1; c.strokeStyle = `rgba(${b.c},${fade})`; c.beginPath();
+        for (const [an, r] of b.sp) { const e = at(a) * r * b.R, e0 = at(a - .13) * r * b.R, X = Math.cos(an), Y = Math.sin(an); c.moveTo(b.x + X * e0, b.y + Y * e0 + g * .93); c.lineTo(b.x + X * e, b.y + Y * e + g + .1); }
+        c.stroke();
+      }
+      c.globalCompositeOperation = 'source-over';
+    },
+    rain(c, st, w, h, t) {      // the rain eases off as the rose lifts its head
+      st.d = st.d || Array.from({ length: 90 }, () => [Math.random(), Math.random(), rand(.8, 1.4)]);
+      const k = calm ? .2 : Math.max(.16, 1 - Math.max(0, st.age - 1) / 5);
+      c.strokeStyle = 'rgba(235,238,255,.5)'; c.lineWidth = 1.1; c.beginPath();
+      for (const [x, y, v] of st.d.slice(0, Math.round(90 * k))) { const Y = ((y + t * v * .95) % 1.1) * h, X = ((x - t * v * .06 % 1 + 1) % 1) * w; c.moveTo(X, Y); c.lineTo(X - 1.6, Y + 17 * v); }
+      c.stroke();
+    },
+    heart(c, st, w, h, t) {     // stars join up, one line at a time, into a heart
+      drawStars(c, st, w, h, t, 95, .7);
+      const N = 15, pts = Array.from({ length: N }, (_, i) => { const a = i / N * 6.2832, j = Math.sin(i * 7.3) * .5; return [w / 2 + (16 * Math.sin(a) ** 3 + j) * w * .0158, h * .195 - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a) + j) * w * .0158]; });
+      const k = calm ? N : Math.min(N, Math.max(0, st.age - .6) * 3.6);
+      c.strokeStyle = 'rgba(255,214,224,.65)'; c.lineWidth = 1.3; c.beginPath();
+      for (let i = 0; i < k; i++) { const a = pts[i], b = pts[(i + 1) % N], q = Math.min(1, k - i); c.moveTo(...a); c.lineTo(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q); }
+      c.stroke();
+      pts.forEach(([x, y], i) => {
+        const on = i <= k ? 1 : .45, r = (2.3 + .7 * Math.sin(t * 2 + i * 1.7)) * on, g = c.createRadialGradient(x, y, 0, x, y, r * 5);
+        g.addColorStop(0, `rgba(255,240,214,${on})`); g.addColorStop(.25, `rgba(255,190,205,${.5 * on})`); g.addColorStop(1, 'rgba(255,170,200,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 5, 0, 7); c.fill();
+      });
+    },
+    petals(c, st, w, h, t) { drawPetals(c, st, w, h, t, ['#f47f9d', '#ffb199', '#ffffff', '#e8567a']); },
+    petals2(c, st, w, h, t) { drawPetals(c, st, w, h, t, ['#ffd3dc', '#ffe9d6', '#ff9db2']); },
+    plane(c, st, w, h, t) {
+      drawStars(c, st, w, h, t, 60, .5);
+      const q = calm ? .52 : ((st.age + 3.4) % 11) / 11, P = (u) => [(-.2 + 1.4 * u) * w, (.47 - .3 * u) * h - Math.sin(u * 3.14) * h * .035];
+      const [x, y] = P(q), [x2, y2] = P(q + .01), [x0, y0] = P(q - .42);
+      const g = c.createLinearGradient(x0, y0, x, y); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.85)');
+      c.strokeStyle = g; c.lineWidth = 2; c.lineCap = 'round';
+      for (const o of [-4, 4]) { c.beginPath(); for (let i = 0; i <= 24; i++) { const [a, b] = P(q - .42 + .4 * i / 24); c.lineTo(a, b + o); } c.stroke(); }
+      c.save(); c.translate(x, y); c.rotate(Math.atan2(y2 - y, x2 - x)); c.scale(w / 360, w / 360); c.fillStyle = '#18204a'; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1;
+      const wing = (s) => { c.lineTo(8, 4 * s); c.lineTo(-9, 28 * s); c.lineTo(-15, 28 * s); c.lineTo(-7, 4 * s); c.lineTo(-22, 3 * s); c.lineTo(-29, 11 * s); c.lineTo(-33, 11 * s); c.lineTo(-29, 0); };
+      for (const s of [1, -1]) { c.beginPath(); c.moveTo(30, 0); c.quadraticCurveTo(26, 4 * s, 18, 4 * s); wing(s); c.closePath(); c.fill(); c.stroke(); }
+      c.fillRect(-28, -2.6, 50, 5.2);
+      c.fillStyle = `rgba(255,120,130,${.5 + .5 * Math.sin(t * 5)})`; c.beginPath(); c.arc(-12, 28, 2.4, 0, 7); c.arc(-12, -28, 2.4, 0, 7); c.fill(); c.restore();
+    },
+  };
+  let cardsStarted = false;
+  function startCards() {
+    if (cardsStarted) return;
+    cardsStarted = true;
+    const live = new Set(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cards = [...document.querySelectorAll('.hub-card')].map((el) => ({ el, cv: el.querySelector('canvas'), st: { age: 0 }, draw: SCENES[el.dataset.scene] }));
+    const size = (k) => { k.w = k.el.offsetWidth; k.h = k.el.offsetHeight; k.cv.width = k.w * dpr; k.cv.height = k.h * dpr; };
+    const paint = (k, t) => { const c = k.cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, k.w, k.h); k.draw(c, k.st, k.w, k.h, t); };
+    cards.forEach(size);
+    window.addEventListener('resize', () => cards.forEach((k) => { if (k.w !== k.el.offsetWidth) { size(k); paint(k, 5); } }));
+    const near = new IntersectionObserver((es) => es.forEach((e) => { const k = cards.find((q) => q.el === e.target); e.isIntersecting ? live.add(k) : live.delete(k); }));
+    const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: .4 });
+    cards.forEach((k) => { near.observe(k.el); seen.observe(k.el); if (calm) paint(k, 5); });
+    if (calm) return;
+    if (window.matchMedia('(hover: hover)').matches) cards.forEach(({ el }) => {
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.setProperty('--ry', x * 9 + 'deg'); el.style.setProperty('--rx', -y * 7 + 'deg'); el.style.setProperty('--tx', -x); });
+      el.addEventListener('pointerleave', () => ['--ry', '--rx', '--tx'].forEach((n) => el.style.removeProperty(n)));
+    });
+    let last = performance.now();
+    requestAnimationFrame(function loop(now) {
+      const dt = Math.min(.1, (now - last) / 1000); last = now;
+      for (const k of live) {
+        const top = k.el.getBoundingClientRect().top;
+        k.el.style.setProperty('--p', Math.max(-1, Math.min(1, (top + k.h / 2) / innerHeight * 2 - 1)).toFixed(3));
+        if (k.el.classList.contains('seen')) k.st.age += dt;
+        paint(k, now / 1000);
+      }
+      requestAnimationFrame(loop);
+    });
+  }
 
+//END
   // ===== AUDIO: chime + ambient music (Web Audio API, no files) =====
   let audioCtx = null;
   let musicGain = null;
@@ -777,6 +684,7 @@
   const STORAGE_KEY = 'mdwara-unlocked-v1';
   function showHub() {
     document.getElementById('lockScreen').style.display = 'none';
+    setTimeout(startCards, 0);
     const hub = document.getElementById('hub');
     hub.style.display = 'block';
     musicBtn.style.display = 'flex';
